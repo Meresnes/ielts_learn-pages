@@ -6,7 +6,7 @@ const save=()=>{cache();queueSync()},day=d=>d.toLocaleDateString('sv-SE'),touch=
 function header(r){
 let d=new Date(),n=0;if(!state.days.includes(day(d)))d.setDate(d.getDate()-1);while(state.days.includes(day(d))){n++;d.setDate(d.getDate()-1)}
 $('#profile').innerHTML=jump(ic('fire')+n,'progress','streak')+'<button aria-label="Настройки и прогресс" class="avatar" onclick="go(\'progress\')">'+ic('user')+'</button>'
-$('nav').innerHTML=['Мой план','Практика','Словарь','Ошибки','Прогресс','Ресурсы'].map((t,i)=>{let a=['','practice','words','errors','progress','resources'][i];return jump(ic(['home','test','book','err','chart','book'][i])+t,a,a===r?'on':'')}).join('')
+$('nav').innerHTML=['Мой план','Немецкий','Практика','Словарь','Ошибки','Прогресс','Ресурсы'].map((t,i)=>{let a=['','de','practice','words','errors','progress','resources'][i];return jump(ic(['home','book','test','book','err','chart','book'][i])+t,a,a===r?'on':'')}).join('')
 }
 function summary(){let pct=Math.round(state.done.length/108*100),h=state.history;return `<div class="card"><h3>Мой прогресс</h3><div class="flex progress"><div class="ring" style="background:conic-gradient(#3565ee ${pct}%,#ebeff8 0)"><b>${pct}%</b></div><div class="stats"><div><strong>${state.done.length} из 108</strong><small>Уроков пройдено</small></div><div><strong>${h.length?Math.round(h.filter(x=>x.ok).length/h.length*100)+'%':'—'}</strong><small>Точность ответов</small></div></div></div></div>`}
 const link=(t,s,r,k='book',color='')=>jump(`<span class="flex"><span class="tile ${color}">${ic(k)}</span><span>${t}<small>${s}</small></span></span>${ic('right')}`,r,'link')
@@ -85,7 +85,8 @@ function listen(short=false){if(!window.speechSynthesis)return alert('Озвуч
 function skill(i){let [t,desc,task,p,h]=skills[i];page(t,`<div class="card"><p>${desc}</p><div class="box">${i===1?btn('Прослушать','listen()')+' <small id="audio">Синтез речи браузера</small>':task}</div><p style="white-space:pre-line">${p}</p><textarea aria-label="Ответ" placeholder="Твой ответ или заметки…" oninput="draft(${i})"></textarea><p class="muted" id="words"></p><details class="box" ontoggle="if(this.open&&$('textarea')?.value.trim())touch()"><summary>Самопроверка</summary>${h}${i===1?'<p>'+task+'</p>':''}</details>${jump('Официальные пробники','resources','secondary')}</div>`,'skills','Навыки IELTS');$('textarea').value=state.notes[i]||'';draft(i)}
 function draft(i){let v=$('textarea').value;state.notes[i]=v;stamp('note:'+i);save();$('#words').textContent='Слов — '+(v.trim()?v.trim().split(/\s+/).length:0)+' · Черновик сохраняется в браузере'}
 function render(){suspended=null;window.speechSynthesis?.cancel();let [r,a,b]=location.hash.slice(1).split('/');hideHint();header(r==='review'?'words':['quiz','skills','skill','sets'].includes(r)?'practice':r==='lesson'?'':r);scrollTo(0,0)
-if(r==='lesson'&&lessons[+a])lesson(+a)
+if(r==='de')german.show(a,b)
+else if(r==='lesson'&&lessons[+a])lesson(+a)
 else if(r==='sets'&&levels[+a])sets(+a)
 else if(r==='quiz'&&((a==='fix'&&bank[+b])||(a==='drill'&&Number.isInteger(+b)&&+b>=0&&+b<432)||(a==='lesson'&&lessons[+b])||(a==='block'&&levels[+b])||(a==='set'&&Number.isInteger(+b)&&+b>=0&&+b<72)||['errors','random','sort','type','daily'].includes(a)))start(a,b===undefined?-1:+b)
 else if(r==='practice')practice()
