@@ -404,5 +404,5 @@ die Stadt|город`.split('\n').map(row=>row.split('|'))
     if(queue.length) ask()
     else overview()
   }
-  return {show, search, toggle, say, answer, next, units, alphabet}
+  return {show, search, toggle, say, answer, next, units, alphabet, completed:()=>units.filter(done).length}
 })()

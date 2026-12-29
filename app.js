@@ -80,7 +80,8 @@ function listen(short=false){if(!window.speechSynthesis)return alert('Озвуч
 function skill(i){let [t,desc,task,p,h]=skills[i];page(t,`<div class="card"><p>${desc}</p><div class="box">${i===1?btn('Прослушать','listen()')+' <small id="audio">Синтез речи браузера</small>':task}</div><p style="white-space:pre-line">${p}</p><textarea aria-label="Ответ" placeholder="Твой ответ или заметки…" oninput="draft(${i})"></textarea><p class="muted" id="words"></p><details class="box" ontoggle="if(this.open&&$('textarea')?.value.trim())touch()"><summary>Самопроверка</summary>${h}${i===1?'<p>'+task+'</p>':''}</details>${jump('Официальные пробники','resources','secondary')}</div>`,'skills','Навыки IELTS');$('textarea').value=state.notes[i]||'';draft(i)}
 function draft(i){let v=$('textarea').value;state.notes[i]=v;stamp('note:'+i);save();$('#words').textContent='Слов — '+(v.trim()?v.trim().split(/\s+/).length:0)+' · Черновик сохраняется в браузере'}
 function render(){suspended=null;window.speechSynthesis?.cancel();let [r,a,b]=location.hash.slice(1).split('/');hideHint();courseHeader();scrollTo(0,0)
-if(r==='de')german.show(a,b)
+if(accountRoute(location.hash))showAccountRoute()
+else if(r==='de')german.show(a,b)
 else if(r==='basics')englishBasics()
 else if(r==='lesson'&&lessons[+a])lesson(+a)
 else if(r==='sets'&&levels[+a])sets(+a)

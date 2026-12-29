@@ -4,7 +4,35 @@ const sections = [
   ['errors', 'Ошибки', 'err'], ['progress', 'Прогресс', 'chart'],
   ['resources', 'Ресурсы', 'book']
 ]
+function accountRoute(hash) {
+  return /^#(?:de\/)?account(?:\/progress)?$/.test(hash)
+}
+function showAccountRoute() {
+  const account=window.pathAccount
+  const de=location.hash.startsWith('#de/')
+  const home=coursePath(de,'')
+  if(!account?.active){
+    const body=account
+      ? '<p>Войдите, чтобы открыть личные данные и прогресс с других устройств.</p>'+btn('Войти','pathAccount.login()')
+      : '<p>Облачный вход пока не настроен. Можно продолжить занятия в этом браузере.</p>'
+    page('Личный кабинет','<div class="card">'+body+'</div>',home)
+    if(account)account.login()
+    return
+  }
+  const progress=location.hash.endsWith('/progress')
+  const title=progress?'Облачный прогресс':'Личный кабинет'
+  const body=progress
+    ? '<h2>Пройденные уроки</h2><p>Английский · '+state.done.length+' из '+lessons.length+'</p>'+
+      '<p>Немецкий · '+german.completed()+' из '+german.units.length+'</p>'+
+      jump('Английский','progress','secondary')+' '+jump('Немецкий','de/progress','secondary')
+    : '<h2>Мой аккаунт</h2><p id="account-email"></p>'+jump('Облачный прогресс',coursePath(de,'account/progress'))
+  page(title,'<div class="card">'+body+'</div><div class="card"><p class="syncText">'+statusText+'</p>'+
+    btn('Обновить прогресс','pathAccount.refresh()','secondary')+' '+btn('Управление и выход','pathAccount.profile()','secondary')+'</div>',
+    progress?coursePath(de,'account'):home,progress?'К профилю':'Мой план')
+  if(!progress)$('#account-email').textContent=account.email
+}
 function sectionFor(hash) {
+  if(accountRoute(hash))return 'progress'
   const [root, part, mode] = hash.slice(1).split('/')
   if (root === 'de') {
     if (part === 'review') return 'errors'
@@ -20,7 +48,8 @@ function coursePath(de, section) {
   return de ? (section ? 'de/'+section : 'de') : section
 }
 function switchCourse(value) {
-  go(coursePath(value==='de',sectionFor(location.hash)))
+  const section=accountRoute(location.hash)?location.hash.slice(1).replace(/^de\//,''):sectionFor(location.hash)
+  go(coursePath(value==='de',section))
 }
 function restoreCourse() {
   try {
