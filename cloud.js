@@ -27,8 +27,9 @@ function merge(a,b){
 }
 function cloudStatus(t){statusText=t;document.querySelectorAll('.syncText').forEach(e=>e.textContent=t)}
 function queueSync(){clearTimeout(syncTimer);pending=true;syncTimer=setTimeout(sync,550)}
-function cache(){try{localStorage.ieltsLearnPages=JSON.stringify(state)}catch{cloudStatus('Браузер не сохранил копию')}}
+function cache(){if(window.pathAccount?.active)return pathAccount.write("english",state);try{localStorage.ieltsLearnPages=JSON.stringify(state)}catch{cloudStatus('Браузер не сохранил копию')}}
 async function sync(){
+ if(window.pathAccount?.active)return pathAccount.sync()
  if(localOnly){
   pending=false
   if(statusText!=='Браузер не сохранил копию')cloudStatus('Прогресс хранится в этом браузере')

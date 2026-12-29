@@ -51,7 +51,8 @@ function courseHeader() {
       <option value="en" ${de?'':'selected'}>Английский</option>
       <option value="de" ${de?'selected':''}>Немецкий</option>
     </select></label>`
-  $('footer').innerHTML=de?'<p>Прогресс немецкого хранится в этом браузере</p>':
+  window.pathAccount?.mount()
+  $('footer').innerHTML=de&&!window.pathAccount?.active?'<p>Прогресс немецкого хранится в этом браузере</p>':
     btn(statusText,'sync()','syncText')
 }
 

@@ -167,7 +167,7 @@ Z цет Zeit время
   const key = 'ieltsLearn.german.v1'
   let scores = {}, warning = '', queue = [], index = 0, right = 0, locked = false
   try {
-    const data = JSON.parse(localStorage[key] || '{}')
+    const data = JSON.parse(globalThis.pathAccount?.read('german') ?? (localStorage[key] || '{}'))
     if (data && typeof data === 'object' && !Array.isArray(data)) scores = data
   } catch { warning = 'Не удалось прочитать прогресс.' }
   const done = u => u.questions.every(q=>scores[q.key]===true)
@@ -188,7 +188,7 @@ Z цет Zeit время
       <p>${count} из ${units.length} уроков · 4 задания в каждом</p>
       <div class="flex">${next?jump(count?'Продолжить':'Начать урок',route(next)):''}
       ${errors().length?jump('Повторить ошибки · '+errors().length,'de/review','secondary'):''}</div></section>
-      ${blocks}<small>${warning || 'Прогресс немецкого хранится в этом браузере отдельно от IELTS.'}</small></section>`
+      ${blocks}<small>${warning || (globalThis.pathAccount?.active?'Прогресс сохраняется в аккаунте.':'Прогресс немецкого хранится в этом браузере отдельно от IELTS.')}</small></section>`
   }
 
   let clips = []
@@ -247,7 +247,7 @@ Z цет Zeit время
     const q=queue[index], ok=choice===0
     if(ok) right++
     scores[q.key]=ok
-    try {localStorage[key]=JSON.stringify(scores)} catch {warning='Браузер не сохранил результат.'}
+    try {if(globalThis.pathAccount?.active)pathAccount.write('german',scores);else localStorage[key]=JSON.stringify(scores)} catch {warning='Браузер не сохранил результат.'}
     document.querySelectorAll('.de-option').forEach(button=>{
       button.disabled=true
       if(button.textContent===q.answer) button.classList.add('de-good')
@@ -349,7 +349,7 @@ die Stadt|город`.split('\n').map(row=>row.split('|'))
   const vocabKey='ieltsLearn.german.saved'
   let saved=new Set(), onlySaved=false
   try {
-    const list=JSON.parse(localStorage[vocabKey]||'[]')
+    const list=JSON.parse(globalThis.pathAccount?.read('saved') ?? (localStorage[vocabKey]||'[]'))
     saved=new Set(vocab.map(([word])=>word).filter(word=>list.includes(word)))
   }catch{}
   function wordsPanel(mode) {
@@ -376,7 +376,7 @@ die Stadt|город`.split('\n').map(row=>row.split('|'))
     const word=vocab[i][0]
     if(saved.has(word))saved.delete(word)
     else saved.add(word)
-    try {localStorage[vocabKey]=JSON.stringify([...saved])}
+    try {if(globalThis.pathAccount?.active)pathAccount.write('saved',[...saved]);else localStorage[vocabKey]=JSON.stringify([...saved])}
     catch {$('#de-audio').textContent='Браузер не сохранил избранное.'}
     search()
   }

@@ -64,3 +64,24 @@ footer p{font-size:13px;text-align:center}
   nav{gap:0 12px}
   nav button{height:34px;font-size:13px}
 }
+
+/* Optional account controls */
+.account{width:min(420px,92vw);margin:auto;border:1px solid #d6e2fc;border-radius:20px;padding:26px;color:#152348;box-shadow:0 12px 64px #162b5730}
+.account::backdrop{background:#10234865}
+.account input,.account .primary,.account .secondary{width:100%;margin-top:10px}
+.account input{border:1px solid #ccd7e8;border-radius:10px;padding:12px}
+.account .dismiss{float:right;width:30px;height:30px;font-size:22px}
+.account p{overflow-wrap:anywhere;line-height:1.55}
+.account [role=status]:empty{display:none}
+.account-open{color:#254db6;padding:8px;font-size:14px}
+@media(max-width:1380px){.bar:has(.account-open) .streak,.bar:has(.account-open) nav svg{display:none}}
+@media(max-width:540px){
+  .bar:has(.account-open) .brand svg{display:none}
+  .bar:has(.account-open) .brand{font-size:16px}
+  .account-open{padding:4px;font-size:13px}
+}
+@media(max-width:360px){
+  .bar:has(.account-open) .course-picker svg{display:none}
+  .bar:has(.account-open) select{width:114px;padding-left:6px}
+}
+.account [hidden]{display:none}
