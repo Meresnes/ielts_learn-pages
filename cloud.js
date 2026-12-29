@@ -60,7 +60,7 @@ async function sync(){
  }catch{cloudStatus('Локальная копия · Повторить')}
  finally{
   busy=false
-  if(repaint&&!/^#(quiz|skill\/|review|lesson)/.test(location.hash)&&!document.activeElement?.matches('input,textarea,select')){openBlock=null;render()}
+  if(repaint&&!/^#(de|quiz|skill\/|review|lesson)/.test(location.hash)&&!document.activeElement?.matches('input,textarea,select')){openBlock=null;render()}
   if(pending)queueSync()
  }
 }

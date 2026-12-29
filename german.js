@@ -173,16 +173,17 @@ Z цет Zeit время
   const done = u => u.questions.every(q=>scores[q.key]===true)
   const errors = () => units.flatMap(u=>u.questions).filter(q=>scores[q.key]===false)
   const route = u => 'de/' + u.id
-  function overview() {
+  function overview(basics=false) {
     const next = units.find(u=>!done(u))
     const count = units.filter(done).length
-    const blocks = ['Старт','A1','A2'].map(level=>{
+    const blocks = (basics?['Старт']:['Старт','A1','A2']).map(level=>{
       const list = units.filter(u=>u.level===level)
-      return `<section class="card de-list"><div class="row"><h2>${level==='Старт'?'С нуля':level+' · Грамматика'}</h2><b>${list.filter(done).length} / ${list.length}</b></div>
+      return `<section class="card de-list"><div class="row"><h2>${level==='Старт'?(basics?'Первые шаги':'С нуля'):level+' · Грамматика'}</h2><b>${list.filter(done).length} / ${list.length}</b></div>
         ${list.map((u,i)=>jump(`<span class="de-num">${done(u)?'✓':i+1}</span><span>${u.title}<small>${u.questions.filter(q=>scores[q.key]===true).length} из 4 верно</small></span>${ic('right')}`,route(u),'link')).join('')}</section>`
     }).join('')
-    main.innerHTML = `<section class="page de"><div class="row"><h1>Немецкий</h1>${jump('К IELTS','','muted')}</div>
-      <section class="card de-intro"><b>🇩🇪 &nbsp; Deutsch · С нуля до A2</b><h2>${next?next.title:'Все уроки пройдены!'}</h2>
+    if(basics) return panel('С нуля',blocks)
+    main.innerHTML = `<section class="page de"><h1>Мой план</h1>
+      <section class="card de-intro"><b>Немецкий · С нуля до A2</b><h2>${next?next.title:'Все уроки пройдены!'}</h2>
       <progress value="${count}" max="${units.length}" aria-label="Пройденные уроки"></progress>
       <p>${count} из ${units.length} уроков · 4 задания в каждом</p>
       <div class="flex">${next?jump(count?'Продолжить':'Начать урок',route(next)):''}
@@ -224,7 +225,7 @@ Z цет Zeit время
     page(u.title,`<article class="card de"><b>${u.level} · Урок ${units.indexOf(u)+1} из ${units.length}</b>
       <p>${u.rule}</p><div class="de-note">${u.example.replaceAll('\n','<br>')}</div>
       <h3>Послушай и повтори</h3><div id="de-audio" role="status"></div>${audio}</article>
-      ${jump('К практике · 4 задания',route(u)+'/test')}`,'de','← Немецкий')
+      ${jump('К практике · 4 задания',route(u)+'/test')}`,'de','Мой план')
   }
   function ask() {
     locked=false
@@ -238,7 +239,7 @@ Z цет Zeit время
     page(u.title,`<div class="card de"><b>Задание ${index+1} из ${queue.length}</b>
       <h2 lang="de">${q.prompt}</h2><p>${q.translation}</p>
       <div class="flex" lang="de">${options.map(t=>btn(t,'german.answer('+q.choices.indexOf(t)+')','secondary de-option')).join('')}</div>
-      <div role="status" id="de-result"></div></div>`,'de','← Немецкий')
+      <div role="status" id="de-result"></div></div>`,'de','Мой план')
   }
   function answer(choice) {
     if(locked) return
@@ -264,15 +265,144 @@ Z цет Zeit время
       <p>${units.filter(done).length} из ${units.length} уроков пройдено. ${warning}</p>
       <div class="flex">${errors().length?jump('Повторить ошибки · '+errors().length,'de/review'):''}
       ${u&&following&&done(u)?jump('Следующий урок',route(following)):''}
-      ${u?jump('К правилу',route(u),'secondary'):''}${jump('Все уроки','de','secondary')}</div></div>`,'de','← Немецкий')
+      ${u?jump('К правилу',route(u),'secondary'):''}${jump('Все уроки','de','secondary')}</div></div>`,'de','Мой план')
   }
+  const allQuestions = units.flatMap(u=>u.questions)
+  function panel(title,body) {
+    main.innerHTML=`<section class="page de"><h1>${title}</h1>${body}</section>`
+  }
+  function practicePanel(){
+    const sets=[['all','Все темы'],['start','С нуля'],['A1','Грамматика A1'],['A2','Грамматика A2']]
+    panel('Практика',`<section class="card"><h2>Случайный тест</h2>
+      ${sets.map(([id,label])=>link(label,'12 заданий','de/mix/'+id,'test')).join('')}</section>
+      <section class="card"><h2>По темам</h2>${units.map(u=>link(u.title,u.level+' · 4 задания',route(u)+'/test')).join('')}</section>`)
+  }
+  function mix(mode){
+    const level=mode==='start'?'Старт':mode
+    const list=units.filter(u=>level==='all'||u.level===level).flatMap(u=>u.questions)
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1))
+      ;[list[i],list[j]]=[list[j],list[i]]
+    }
+    return list.slice(0,12)
+  }
+  function errorPanel(){
+    const missed=errors()
+    panel('Ошибки',`<div class="card"><h2>${missed.length?'На повторение · '+missed.length:'Пока нет ошибок'}</h2>
+      <p>После верного ответа задание исчезнет из списка.</p>
+      ${missed.length?jump('Повторить ошибки','de/review'):jump('К практике','de/practice')}
+      ${missed.map(q=>link(q.prompt,q.translation+' · К правилу',route(units.find(u=>u.questions.includes(q))))).join('')}</div>`)
+  }
+  function progressPanel(){
+    const correct=allQuestions.filter(q=>scores[q.key]===true).length
+    panel('Прогресс',`<div class="card"><h2>Пройдено уроков · ${units.filter(done).length} из ${units.length}</h2>
+      <p>Верно — ${correct} · На повторение — ${errors().length} · Осталось попробовать — ${allQuestions.length-correct-errors().length}</p>
+      <p>Засчитывается последний ответ на каждое задание. Чтобы завершить урок, ответь верно на все четыре вопроса.</p>
+      ${['Старт','A1','A2'].map(level=>{
+        const group=units.filter(u=>u.level===level)
+        const n=group.filter(done).length
+        return `<h3>${level==='Старт'?'С нуля':level} · ${n} из ${group.length}</h3><progress aria-label="${level}" value="${n}" max="${group.length}"></progress>`
+      }).join('')}</div><div class="card">${link('Мои слова',saved.size+' в избранном','de/words/saved')}
+      ${link('Работа над ошибками',errors().length+' на повторение','de/errors','err')}</div>`)
+  }
+  const vocab = [
+    ...alphabet.map(([, ,word,ru])=>[word,ru]),
+    ...units.find(u=>u.id==='numbers').example.split(/ · |\n/).map(entry=>entry.split(' ').reverse()),
+    ...`Hallo|привет
+Guten Morgen|доброе утро
+Guten Tag|добрый день
+Guten Abend|добрый вечер
+Auf Wiedersehen|до свидания
+Tschüss|пока
+Bitte|пожалуйста
+ja|да
+nein|нет
+ich|я
+du|ты
+wir|мы
+sein|быть
+haben|иметь
+lernen|учить
+wohnen|жить, проживать
+arbeiten|работать
+trinken|пить
+sehen|видеть
+helfen|помогать
+kaufen|покупать
+gehen|идти
+fahren|ехать
+aufstehen|вставать
+anrufen|звонить
+heute|сегодня
+morgen|завтра
+die Schule|школа
+der Tisch|стол
+das Buch|книга
+die Tasche|сумка
+der Mann|мужчина
+die Frau|женщина
+der Bruder|брат
+der Kaffee|кофе
+die Katze|кошка
+die Stadt|город`.split('\n').map(row=>row.split('|'))
+  ]
+  const vocabKey='ieltsLearn.german.saved'
+  let saved=new Set(), onlySaved=false
+  try {
+    const list=JSON.parse(localStorage[vocabKey]||'[]')
+    saved=new Set(vocab.map(([word])=>word).filter(word=>list.includes(word)))
+  }catch{}
+  function wordsPanel(mode) {
+    onlySaved=mode==='saved'
+    panel('Словарь',`<div class="card"><div class="flex">
+      ${jump('Все слова','de/words',onlySaved?'secondary':'primary')}
+      ${jump('Мои слова','de/words/saved',onlySaved?'primary':'secondary')}</div>
+      <input id="de-search" type="search" aria-label="Поиск по словарю" placeholder="Найти слово или перевод" oninput="german.search()">
+      <div role="status" id="de-audio"></div><div id="de-list"></div></div>`)
+    search()
+  }
+  function search(){
+    clips=[]
+    const term=$('#de-search').value.trim().toLowerCase()
+    const rows=vocab.map(([word,ru],i)=>{
+      if((onlySaved&&!saved.has(word))||!(word+' '+ru).toLowerCase().includes(term))return ''
+      return `<div class="de-entry">${sound(word)}<span>${ru}</span>
+        <button aria-pressed="${saved.has(word)}" aria-label="В избранное: ${word}" onclick="german.toggle(${i})">${saved.has(word)?'★':'☆'}</button></div>`
+    }).filter(Boolean)
+    $('#de-list').innerHTML=rows.length?'<p>Найдено · '+rows.length+'</p>'+rows.join(''):
+      '<p>'+(term?'Совпадений нет.': 'Отметь слова звёздочкой в общем списке.')+'</p>'
+  }
+  function toggle(i){
+    const word=vocab[i][0]
+    if(saved.has(word))saved.delete(word)
+    else saved.add(word)
+    try {localStorage[vocabKey]=JSON.stringify([...saved])}
+    catch {$('#de-audio').textContent='Браузер не сохранил избранное.'}
+    search()
+  }
+  function resourcesPanel(){
+    panel('Ресурсы',`<section class="card"><h2>Памятки</h2>
+      ${link('Алфавит и произношение','30 карточек со звуком','de/abc')}
+      ${link('Правила чтения','Буквосочетания и примеры','de/sounds')}
+      ${link('Числа','От нуля до двадцати','de/numbers')}</section>
+      <section class="card"><h2>Дополнительные материалы</h2>
+      <p><a href="https://learngerman.dw.com/" target="_blank" rel="noopener">Deutsche Welle · Курсы немецкого языка</a></p>
+      <p><a href="https://www.duden.de/" target="_blank" rel="noopener">Duden · Немецкий словарь</a></p></section>`)
+  }
+
   function show(id,mode) {
+    if(id==='basics')return overview(true)
+    if(id==='practice')return practicePanel()
+    if(id==='errors')return errorPanel()
+    if(id==='progress')return progressPanel()
+    if(id==='words')return wordsPanel(mode)
+    if(id==='resources')return resourcesPanel()
     const u=units.find(item=>item.id===id)
     if(u && mode!=='test') return lesson(u)
-    queue=u?u.questions:id==='review'?errors():[]
+    queue=u?u.questions:id==='review'?errors():id==='mix'?mix(mode):[]
     index=right=0
     if(queue.length) ask()
     else overview()
   }
-  return {show, say, answer, next, units, alphabet}
+  return {show, search, toggle, say, answer, next, units, alphabet}
 })()
