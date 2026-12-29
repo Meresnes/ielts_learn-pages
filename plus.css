@@ -30,6 +30,11 @@ nav {gap:clamp(12px,1.5vw,24px)}
 .de-letters button{display:flex;flex-direction:column;gap:5px}
 .de-letters strong{font-size:24px}
 .de-letters small{font-weight:400}
+.de-pair{display:grid;grid-template-rows:1fr auto;gap:4px}
+.de-pair button{align-items:center;justify-content:center;padding:10px 5px}
+.de-pair button:first-child{background:#edf3ff;border-radius:14px 14px 6px 6px}
+.de-pair button:last-child{border-radius:6px 6px 14px 14px}
+.de-pair button:first-child:is(:hover,:focus-visible){background:#dce8ff}
 .de-option.de-good{background:#d6f7e8;color:#11573e}
 .de-option.de-bad{background:#ffe5e5;color:#8f2222}
 #de-audio:not(:empty){position:sticky;top:8px;background:white;padding:10px}

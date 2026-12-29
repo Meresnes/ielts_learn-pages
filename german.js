@@ -106,7 +106,7 @@ Weil es regnet, ___ zu Hause.|Из-за дождя мы остаёмся дом�
 Ich weiß, dass er heute ___.|Я знаю, что он сегодня должен работать.|arbeiten muss|muss arbeiten|arbeitet müssen|В придаточном с модальным глаголом ставь инфинитив перед спрягаемым muss.`)
 
   unit('Старт','abc','Алфавит и первые звуки',
-    'В немецком 26 основных букв. Ещё встречаются ä, ö, ü и ß. На карточке указаны буква, её название или подсказка к звуку и пример. Русские подсказки приблизительны. Нажми на карточку, чтобы услышать букву и слово.',
+    'В немецком 26 основных букв. Ещё встречаются ä, ö, ü и ß. Нажми на букву, чтобы услышать её название, или на слово, чтобы послушать пример. Русские подсказки приблизительны.',
     'W читается как «в», J обычно как «й», Z как «ц». Буква V в Vater звучит как «ф», а в Vase как «в».\nÄ часто звучит как открытое «э». Для ü произнеси «и», округлив губы как для «у». Для ö округли губы, произнося «э».', `
 ___asser|Вода. В начале звук «в».|W|B|F|Wasser начинается с W. Её название — «вэ».
 ___eit|Время. Первый звук «ц».|Z|S|T|Z в Zeit передаёт звук «ц».
@@ -205,8 +205,12 @@ Z цет Zeit время
     if (u.id==='sounds') listen.push('ich','Bach')
     if (u.id==='hello') listen.unshift('Guten Morgen!')
     if (u.id==='numbers') listen=listen.map(t=>t.replace(/^\d+ /,''))
-    const audio = u.id==='abc' ? '<div class="de-letters">'+alphabet.map(([letter,name,word,ru])=>
-      sound((letter==='ß'?'Eszett':letter)+' wie '+word,`<strong>${letter==='ß'?'ẞ ß':letter+' '+letter.toLowerCase()}</strong><small>${name.replaceAll('-',' ')}</small><b lang="de">${word}</b><small>${ru}</small>`)).join('')+'</div>' :
+    const audio = u.id==='abc' ? '<div class="de-letters">'+alphabet.map(([letter,name,word,ru])=>{
+      const pair=letter==='ß'?'ẞ ß':letter+' '+letter.toLowerCase()
+      const top=sound(letter==='ß'?'Eszett':letter,`<strong lang="de">${pair}</strong><small>${name.replaceAll('-',' ')}</small>`)
+      const bottom=sound(word,`<b lang="de">${word}</b><small>${ru}</small>`)
+      return `<div class="de-pair">${top}${bottom}</div>`
+    }).join('')+'</div>' :
       '<div class="flex">'+listen.map(t=>sound(t)).join('')+'</div>'
     page(u.title,`<article class="card de"><b>${u.level} · Урок ${units.indexOf(u)+1} из ${units.length}</b>
       <p>${u.rule}</p><div class="de-note">${u.example.replaceAll('\n','<br>')}</div>
