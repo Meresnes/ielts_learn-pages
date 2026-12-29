@@ -197,21 +197,7 @@ Z цет Zeit время
     return `<button class="de-sound" onclick="german.say(${i})" aria-label="Послушать: ${text}">${label}</button>`
   }
   function say(i) {
-    const synth = window.speechSynthesis
-    const status = $('#de-audio')
-    const unavailable = () => {status.textContent='Озвучка недоступна. Проверь немецкий голос в настройках устройства.'}
-    if (!synth || !window.SpeechSynthesisUtterance) return unavailable()
-    synth.cancel()
-    const speech = new SpeechSynthesisUtterance(clips[i])
-    speech.lang='de-DE'
-    speech.rate=0.82
-    const voices=synth.getVoices()
-    const voice=voices.find(v=>v.lang.startsWith('de'))
-    if (voices.length && !voice) return unavailable()
-    if (voice) speech.voice=voice
-    status.textContent=''
-    speech.onerror=e=>{if(!['interrupted','canceled'].includes(e.error)) unavailable()}
-    synth.speak(speech)
+    playSpeech(clips[i], 'de-DE', .82, $('#de-audio'))
   }
   function lesson(u) {
     clips=[]
@@ -220,7 +206,7 @@ Z цет Zeit время
     if (u.id==='hello') listen.unshift('Guten Morgen!')
     if (u.id==='numbers') listen=listen.map(t=>t.replace(/^\d+ /,''))
     const audio = u.id==='abc' ? '<div class="de-letters">'+alphabet.map(([letter,name,word,ru])=>
-      sound(word,`<strong>${letter==='ß'?'ẞ ß':letter+' '+letter.toLowerCase()}</strong><small>${name.replaceAll('-',' ')}</small><b lang="de">${word}</b><small>${ru}</small>`)).join('')+'</div>' :
+      sound((letter==='ß'?'Eszett':letter)+' wie '+word,`<strong>${letter==='ß'?'ẞ ß':letter+' '+letter.toLowerCase()}</strong><small>${name.replaceAll('-',' ')}</small><b lang="de">${word}</b><small>${ru}</small>`)).join('')+'</div>' :
       '<div class="flex">'+listen.map(t=>sound(t)).join('')+'</div>'
     page(u.title,`<article class="card de"><b>${u.level} · Урок ${units.indexOf(u)+1} из ${units.length}</b>
       <p>${u.rule}</p><div class="de-note">${u.example.replaceAll('\n','<br>')}</div>

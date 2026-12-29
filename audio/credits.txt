@@ -1,0 +1,13 @@
+Speech synthesized with Piper. Recordings were generated from the course text,
+with letter pronunciations adjusted for the alphabet exercises, and encoded as MP3.
+
+British English vocabulary and letter V: Alba (Scottish English), from the
+University of Edinburgh Alba resource, https://datashare.ed.ac.uk/handle/10283/3270
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0/en/en_GB/alba/medium
+
+US English vocabulary and English alphabet (except V): LJ Speech, public domain
+https://keithito.com/LJ-Speech-Dataset/
+
+German: Thorsten Müller, Thorsten Voice, CC0
+https://github.com/thorstenMueller/Thorsten-Voice

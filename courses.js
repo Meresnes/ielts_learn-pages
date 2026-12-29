@@ -99,9 +99,5 @@ function englishBasics(){
     ${first.map(l=>link(l.title,done(l.i)?'Пройдено':l.sub,'lesson/'+l.i)).join('')}</section>`)
 }
 function hearLetter(index) {
-  if(!window.speechSynthesis) return alert('Озвучивание недоступно в браузере')
-  speechSynthesis.cancel()
-  const utterance=new SpeechSynthesisUtterance(String.fromCharCode(65+index))
-  utterance.lang='en-GB'
-  speechSynthesis.speak(utterance)
+  playSpeech(String.fromCharCode(65+index),'en-GB')
 }

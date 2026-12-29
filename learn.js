@@ -11,7 +11,10 @@ const allowance=()=>Math.max(0,state.cap-scheduled().filter(e=>state.cards[e.id]
 const ready=()=>due().length+Math.min(fresh().length,allowance())
 function nextTime(t){let d=t-Date.now();if(d<=0)return 'Пора повторить';if(d<3600000)return 'Через '+Math.ceil(d/minute)+' мин';return new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 function pronunciation(x){let ipa=glossary[x.en]?.[0];return ipa?'<span class="ipa">/'+ipa+'/</span>':''}
-function sound(id,accent){let str=entries[id].raw||entries[id].en;if(!window.speechSynthesis)return alert('Озвучивание недоступно в браузере');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(str);u.lang=accent===1?'en-GB':accent===2?'en-US':state.voice;u.rate=.85;speechSynthesis.speak(u)}
+function sound(id,accent){
+  const entry=entries[id]
+  playSpeech(entry.raw||entry.en,accent===1?'en-GB':accent===2?'en-US':state.voice)
+}
 function audioButton(id){return '<button class="voice" aria-label="Прослушать" onclick="sound('+id+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q5 4 0 8M18 5q8 7 0 14"/></svg></button>'}
 function addCard(id){id=rootId(id);if(active(id))return;state.cards[id]={at:Date.now(),due:0,n:0,interval:0,ease:2.5};save()}
 function toggleCard(id){if(active(id)){if(!confirm('Убрать карточку и её расписание из личной колоды?'))return;state.cards[id]={removed:true,at:Date.now()}}else addCard(id);save();listWords()}
